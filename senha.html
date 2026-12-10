@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestágio — Alterar Senha</title>
+    <link rel="stylesheet" href="css/senha.css">
+</head>
+<body>
+
+    <div class="container">
+        <a href="index.html" class="voltar-link">&larr; Voltar para o login</a>
+        <h1>Alterar Senha</h1>
+        <form id="form-senha">
+            <div>
+                <label for="codigo-acesso">CPF ou CNPJ</label>
+                <input type="text" id="codigo-acesso" placeholder="Seu CPF ou CNPJ de acesso" required autocomplete="username">
+            </div>
+
+            <div>
+                <label for="senha-atual">Senha atual</label>
+                <input type="password" id="senha-atual" placeholder="Digite a senha atual" required autocomplete="current-password">
+            </div>
+
+            <div>
+                <label for="nova-senha">Nova Senha</label>
+                <input type="password" id="nova-senha" placeholder="Mínimo de 8 caracteres" required minlength="8" autocomplete="new-password">
+            </div>
+
+            <div>
+                <label for="confirmar-senha">Confirme a Senha</label>
+                <input type="password" id="confirmar-senha" placeholder="Confirme a nova senha" required minlength="8" autocomplete="new-password">
+            </div>
+
+            <p id="mensagem-senha" class="mensagem-senha"></p>
+
+            <div class="btn">
+                <button type="submit" class="btn-confirmar">Confirmar</button>
+            </div>
+        </form>
+    </div>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script>
+  document.getElementById('form-senha').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('mensagem-senha');
+    const botao = e.target.querySelector('button[type="submit"]');
+    const nova = document.getElementById('nova-senha').value;
+    const confirmar = document.getElementById('confirmar-senha').value;
+
+    if (nova !== confirmar) {
+      msg.textContent = 'As senhas não coincidem.';
+      msg.style.color = '#B42318';
+      return;
+    }
+
+    botao.disabled = true;
+    try {
+      // A senha só é considerada alterada depois que o banco confirma.
+      await API.alterarSenha({
+        codigo: document.getElementById('codigo-acesso').value,
+        senhaAtual: document.getElementById('senha-atual').value,
+        novaSenha: nova
+      });
+      msg.textContent = 'Senha alterada com sucesso. Redirecionando para o login...';
+      msg.style.color = '#1C8C4D';
+      setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+    } catch (err) {
+      msg.textContent = err.status === 401 ? 'CPF/CNPJ ou senha atual inválidos.' : err.message;
+      msg.style.color = '#B42318';
+      botao.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

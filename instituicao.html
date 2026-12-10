@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Gestágio — Instituição</title>
+  <link rel="stylesheet" href="css/estilos.css"/>
+  <link rel="stylesheet" href="css/instituicao.css"/>
+</head>
+<body>
+<div class="abertura" id="abertura">
+  <div class="mensagem">
+    <span id="texto-boas-vindas"></span><span class="cursor"></span>
+    <p id="subtexto">O que iremos fazer hoje?</p>
+  </div>
+</div>
+
+<div class="app painel" id="painel">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">GE</div>
+      <div>
+        <div style="font-weight:800">Gestágio</div>
+        <div style="font-size:12px;color:var(--muted)">Sistema de Gestão de Estágio — Protótipo</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="muted" style="font-size:13px" data-sessao-nome>Tela: Instituição</div>
+      <a href="tce.html" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 17l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        TCEs
+      </a>
+      <a href="index.html" class="btn" onclick="return sairSistema(event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sair
+      </a>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="col wide">
+      <div class="page-title">
+        <div>
+          <h2>Instituição — Estagiários</h2>
+          <div class="muted">Gerencie registros, aprove ou recuse</div>
+        </div>
+        <button class="btn accent" id="inst-add">+ Novo Estagiário</button>
+      </div>
+
+      <div data-definicao="instituicao"></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-valor" id="stat-total">0</div><div class="stat-rotulo">Estagiários cadastrados</div></div>
+        <div class="stat-card"><div class="stat-valor" id="stat-ativos">0</div><div class="stat-rotulo">Ativos</div></div>
+        <div class="stat-card"><div class="stat-valor" id="stat-pendentes">0</div><div class="stat-rotulo">Pendentes de aprovação</div></div>
+      </div>
+
+      <div style="display:flex;gap:18px;">
+        <div class="col" style="flex:1.2">
+          <div class="muted" style="margin-bottom:4px">Lista de Estagiários</div>
+          <div id="inst-list" class="card-list"></div>
+          <small class="muted">Clique em um card para ver detalhes.</small>
+        </div>
+
+        <div class="col" style="flex:.9">
+          <div class="muted">Detalhes</div>
+          <div id="inst-detail" style="margin-top:4px">
+            <div class="detail-panel">
+              <div class="muted">Selecione um estagiário para ver detalhes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      <div class="section-title" style="margin-top:32px">
+        <div>
+          <h3>Mensagens Enviadas</h3>
+          <div class="muted">Acompanhe as mensagens encaminhadas aos estagiários.</div>
+        </div>
+      </div>
+      <div id="inst-messages" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </main>
+
+    <div class="modal-overlay" id="modal-mensagem" style="display:none;">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h3>Enviar mensagem</h3>
+          <button type="button" class="modal-close" id="modal-close-mensagem">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="form-mensagem">
+            <input type="hidden" id="mensagem-destinatario-id">
+            <div class="form-group">
+              <label>Destinatário</label>
+              <input type="text" id="mensagem-destinatario-nome" readonly>
+            </div>
+            <div class="form-group">
+              <label>Mensagem *</label>
+              <textarea id="mensagem-texto" rows="7" maxlength="2000" placeholder="Digite a mensagem para o estagiário..." required></textarea>
+              <small class="muted" style="display:block;margin-top:6px">Até 2.000 caracteres.</small>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="modal-cancelar-mensagem">Cancelar</button>
+          <button type="button" class="btn accent" id="modal-enviar-mensagem">Enviar mensagem</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-novo-estagiario" style="display:none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Novo Estagiário</h3>
+        <button type="button" class="modal-close" id="modal-close-estagiario">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-novo-estagiario">
+          <div class="form-group">
+            <label>Nome completo *</label>
+            <input type="text" id="nome-estagiario" placeholder="Digite o nome completo" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Curso *</label>
+            <input type="text" id="curso-estagiario" placeholder="Ex: Administração" list="lista-cursos" required>
+            <datalist id="lista-cursos"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label>Grau do curso</label>
+            <input type="text" id="grau-curso-estagiario" maxlength="254" placeholder="Ex: Superior, Técnico, Licenciatura">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>CPF *</label>
+              <input type="text" id="cpf-estagiario" placeholder="000.000.000-00" required inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label>Matrícula *</label>
+              <input type="text" id="matricula-estagiario" placeholder="Ex: 2025AB001" required>
+            </div>
+          </div>
+          <small class="muted" style="display:block;margin:-8px 0 14px">O CPF será usado como login do estagiário no sistema (RF1/RF3).</small>
+
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="email-estagiario" placeholder="email@dominio.com">
+          </div>
+
+          <div class="form-group">
+            <label>Telefone</label>
+            <input type="tel" id="telefone-estagiario" placeholder="(71) 90000-0000" maxlength="15">
+          </div>
+
+          <div class="form-group">
+            <label>Data de nascimento</label>
+            <input type="date" id="nascimento-estagiario">
+          </div>
+
+          <div class="form-group">
+            <label>Senha de acesso</label>
+            <input type="password" id="senha-estagiario" placeholder="Mínimo de 8 caracteres (vazio = gerar automaticamente)" minlength="8">
+            <small class="muted">O estagiário poderá alterá-la depois pela tela "Alterar senha".</small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Data de início</label>
+              <input type="date" id="inicio-estagiario">
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="status-estagiario">
+                <option value="pendente">Pendente</option>
+                <option value="ativo">Ativo</option>
+                <option value="finalizado">Finalizado</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Observações</label>
+            <textarea id="obs-estagiario" rows="2" placeholder="Informações adicionais..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancelar-estagiario">Cancelar</button>
+        <button type="button" class="btn accent" id="modal-salvar-estagiario">Adicionar Estagiário</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/navegacao.js"></script>
+<script src="js/transicao.js"></script>
+<script src="js/instituicao.js"></script>
+</body>
+</html>

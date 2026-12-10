@@ -1,0 +1,42 @@
+{
+  "name": "gestagio5",
+  "version": "2.7.1",
+  "description": "API do Gestágio — sistema de gestão de estágios (Express + MySQL)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:preparar": "node scripts/preparar-banco.js",
+    "db:criar": "node scripts/criar-banco.js",
+    "db:seed": "node scripts/seed-logins.js",
+    "db:demo": "node scripts/criar-contas-demo.js",
+    "db:migrar": "node scripts/migrar-banco.js",
+    "db:verificar": "node scripts/verificar-banco.js",
+    "db:backup": "node scripts/backup-banco.js",
+    "db:indices": "node scripts/criar-indices.js",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\""
+  },
+  "keywords": [
+    "estagio",
+    "gestao",
+    "api"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.2"
+  },
+  "devDependencies": {
+    "jsdom": "^30.1.3"
+  }
+}

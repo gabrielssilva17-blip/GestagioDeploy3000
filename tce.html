@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestágio — TCE</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/tce.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <header class="header">
+            <div class="brand">
+                <div class="logo">GE</div>
+                <div class="brand-info">
+                    <h2>Gestágio</h2>
+                    <p class="subtitulo">Sistema de Gestão de Estágio — Protótipo</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span class="status-tela" data-sessao-nome>Tela: TCE</span>
+
+                <a href="#" class="btn ghost" onclick="return voltarTelaAnterior(event)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                        <path d="M15 18L9 12l6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Voltar
+                </a>
+
+                <a href="index.html" class="btn" onclick="return sairSistema(event)">
+        Sair
+      </a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="col wide">
+
+                <div class="page-title">
+                    <div>
+                        <h2>Termos de Compromisso de Estágio</h2>
+                        <p class="muted">Assinatura eletrônica entre empresa, instituição de ensino e estagiário (registrada com nome, data/hora e usuário)</p>
+                    </div>
+                    <button type="button" class="btn accent" id="tce-add">+ Novo TCE</button>
+                </div>
+
+                <div data-definicao="tce"></div>
+
+                <div class="papel-switch">
+                    <span class="muted">Visualizando como:</span>
+                    <button type="button" class="papel-btn" data-papel="empresa">Empresa</button>
+                    <button type="button" class="papel-btn" data-papel="instituicao">Instituição de Ensino</button>
+                    <button type="button" class="papel-btn" data-papel="estagiario">Estagiário(a)</button>
+                </div>
+
+                <div class="painel-conteudo">
+                    <div class="coluna-termos">
+                        <span class="muted">Termos</span>
+                        <div id="tce-list" class="card-list"></div>
+                        <small class="muted">Clique em um termo para ver as cláusulas e assinar.</small>
+                    </div>
+
+                    <div class="coluna-detalhes">
+                        <span class="muted">Detalhes e assinatura</span>
+                        <div id="tce-detail">
+                            <div class="detail-panel">
+                                <p class="muted">Selecione um TCE para ver os detalhes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Adicione isso ANTES do fechamento do </main> ou no final do body -->
+<div class="modal-overlay" id="modal-novo-tce" style="display:none;">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Novo Termo de Compromisso de Estágio</h3>
+            <button type="button" class="modal-close" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="form-novo-tce-modal">
+                <div class="form-group">
+                    <label>Estagiário(a)</label>
+                    <select id="estagiario-modal" required>
+                        <option value="">Selecione...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Empresa concedente</label>
+                    <select id="empresa-modal" required>
+                        <option value="">Selecione a empresa...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Instituição de ensino</label>
+                    <input type="text" id="instituicao-modal" readonly required placeholder="Preenchida pelo estagiário selecionado">
+                </div>
+                
+                <div class="form-group">
+                    <label>Supervisor (empresa)</label>
+                    <input type="text" id="supervisor-modal" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Orientador(a) (instituição)</label>
+                    <input type="text" id="orientador-modal" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Carga horária semanal</label>
+                        <input type="text" id="carga-modal" placeholder="Ex: 30h" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bolsa-auxílio</label>
+                        <input type="text" id="bolsa-modal" placeholder="Ex: R$ 800,00 (opcional)">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jornada diária (horas)</label>
+                        <input type="number" id="jornada-modal" min="1" max="6" step="1" placeholder="Ex: 6">
+                    </div>
+                    <div class="form-group">
+                        <label>Auxílio-transporte</label>
+                        <input type="text" id="auxilio-modal" placeholder="Ex: R$ 150,00 (opcional)">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tipo de atividade</label>
+                    <textarea id="tipo-atividade-modal" rows="2" maxlength="1000" placeholder="Descreva as atividades que serão desenvolvidas"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data de início</label>
+                        <input type="date" id="inicio-modal" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Data de término</label>
+                        <input type="date" id="fim-modal">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn" id="modal-cancelar">Cancelar</button>
+            <button type="button" class="btn accent" id="modal-salvar">Criar TCE</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/navegacao.js"></script>
+<script src="js/transicao.js"></script>
+<script src="js/tce.js"></script>
+</body>
+</html>

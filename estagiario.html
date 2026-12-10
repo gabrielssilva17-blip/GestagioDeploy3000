@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Gestágio — Estagiário</title>
+  <link rel="stylesheet" href="css/estilos.css"/>
+  <style>
+    .evaluation-overlay[hidden] { display: none !important; }
+    .evaluation-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, .62);
+    }
+    .evaluation-dialog {
+      width: min(100%, 860px);
+      max-height: min(90vh, 900px);
+      overflow: auto;
+      padding: 24px;
+      border-radius: 16px;
+      background: var(--surface, #fff);
+      color: var(--text, #172033);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+    }
+    .evaluation-dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .evaluation-dialog-header h2 { margin: 0 0 6px; }
+    .evaluation-close { flex: 0 0 auto; }
+    @media (max-width: 600px) {
+      .evaluation-overlay { padding: 12px; }
+      .evaluation-dialog { max-height: 94vh; padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+<div class="abertura" id="abertura">
+  <div class="mensagem">
+    <span id="texto-boas-vindas"></span><span class="cursor"></span>
+    <p id="subtexto">O que iremos fazer hoje?</p>
+  </div>
+</div>
+
+<div class="app painel" id="painel">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">GE</div>
+      <div>
+        <div style="font-weight:800">Gestágio</div>
+        <div style="font-size:12px;color:var(--muted)">Sistema de Gestão de Estágio — Protótipo</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="muted" style="font-size:13px" data-sessao-nome>Tela: Estagiário</div>
+      <a href="tce.html" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 17l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        TCE
+      </a>
+      <a href="index.html" class="btn" onclick="return sairSistema(event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sair
+      </a>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="col wide">
+      <div class="page-title">
+        <div>
+          <h2>Estagiário — Minhas Tarefas</h2>
+          <div class="muted">Visualize suas tarefas e envie relatórios</div>
+        </div>
+        <button class="btn" id="intern-refresh">↻ Atualizar</button>
+      </div>
+
+      <div data-definicao="estagiario"></div>
+
+      <div style="display:flex;gap:18px;">
+        <div class="col" style="flex:.8">
+          <div id="intern-summary"></div>
+          <div id="intern-ponto" style="margin-top:16px"></div>
+          <div data-definicao="ponto" style="margin-top:14px"></div>
+        </div>
+
+        <div class="col" style="flex:1.6">
+          <div class="muted">Minhas Tarefas</div>
+          <div id="intern-tasks" style="margin-top:8px;display:flex;flex-direction:column;gap:10px"></div>
+          <small class="muted">Atualize o progresso e marque como concluída quando terminar.</small>
+        </div>
+
+        <div class="col" style="flex:1.1">
+          <div class="muted">Enviar Relatório</div>
+          <div style="margin-top:8px">
+            <textarea id="report-text" class="input" rows="5" placeholder="Descreva suas atividades desta semana..."></textarea>
+            <div class="form-row">
+              <button class="btn accent" id="send-report">Enviar Relatório</button>
+              <div class="muted" id="report-status" style="font-size:12px"></div>
+            </div>
+            <small class="muted" style="margin-top:8px;display:block">Os relatórios ficam registrados no banco e são visíveis para o coordenador da empresa.</small>
+          </div>
+
+          <div style="margin-top:16px">
+            <div class="muted" style="margin-bottom:8px">Relatórios Enviados</div>
+            <div id="sent-reports" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section-title" style="margin-top:32px" aria-labelledby="evaluation-prompt-title">
+        <div>
+          <h3 id="evaluation-prompt-title">Avaliação do estágio</h3>
+          <div class="muted">Reserve alguns minutos para compartilhar sua experiência.</div>
+        </div>
+        <button class="btn accent" id="open-evaluation" type="button"
+          aria-haspopup="dialog" aria-controls="evaluation-overlay" aria-expanded="false">
+          Fazer avaliação
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+<div class="evaluation-overlay" id="evaluation-overlay" hidden>
+  <section class="evaluation-dialog" id="evaluation-dialog" role="dialog" aria-modal="true"
+    aria-labelledby="evaluation-dialog-title" aria-describedby="evaluation-dialog-description" tabindex="-1">
+    <header class="evaluation-dialog-header">
+      <div>
+        <h2 id="evaluation-dialog-title">Questionário periódico</h2>
+        <div class="muted" id="evaluation-dialog-description">
+          Sua autoavaliação e sua percepção sobre a empresa e o coordenador.
+        </div>
+      </div>
+      <button class="btn evaluation-close" id="close-evaluation" type="button" aria-label="Fechar avaliação">
+        Fechar
+      </button>
+    </header>
+    <div data-definicao="autoavaliacao" style="margin-bottom:16px"></div>
+    <div id="intern-questionario"></div>
+  </section>
+</div>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/sync.js"></script>       <!-- ⚠ NOVO -->
+<script src="js/navegacao.js"></script>
+<script src="js/transicao.js"></script>
+
+<script src="js/estagiario.js"></script>
+<script>
+  (function () {
+    const openButton = document.getElementById('open-evaluation');
+    const closeButton = document.getElementById('close-evaluation');
+    const overlay = document.getElementById('evaluation-overlay');
+    const dialog = document.getElementById('evaluation-dialog');
+    let previousFocus;
+    let previousOverflow;
+
+    function closeEvaluation() {
+      overlay.hidden = true;
+      openButton.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus) previousFocus.focus();
+    }
+
+    openButton.addEventListener('click', function () {
+      previousFocus = document.activeElement;
+      previousOverflow = document.body.style.overflow;
+      overlay.hidden = false;
+      openButton.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeButton.focus();
+    });
+
+    closeButton.addEventListener('click', closeEvaluation);
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) closeEvaluation();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (overlay.hidden) return;
+      if (event.key === 'Escape') {
+        closeEvaluation();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
+

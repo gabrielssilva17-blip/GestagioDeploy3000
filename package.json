@@ -1,0 +1,7 @@
+{
+  "name": "gestagio5-deploy",
+  "private": true,
+  "workspaces": [
+    "backend"
+  ]
+}

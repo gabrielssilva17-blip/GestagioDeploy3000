@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: gestagio_banco_teste
+          MYSQL_ROOT_PASSWORD: teste
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pteste"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install
+        working-directory: backend
+        run: npm ci
+      - name: Syntax
+        working-directory: backend
+        run: find routes lib config scripts -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Audit
+        working-directory: backend
+        run: npm audit --omit=dev
+      - name: Tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: teste
+          DB_NAME: gestagio_banco_teste
+          JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-ci-secret
+          CORS_ORIGENS: http://localhost
+        run: npm test

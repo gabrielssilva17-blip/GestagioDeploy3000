@@ -1,0 +1,22 @@
+# Credenciais e segredos — NUNCA vão para o Git
+.env
+.env.*
+!.env.example
+
+# Dependências
+node_modules/
+
+# Logs
+*.log
+
+# Backups do banco
+backups/
+
+# Backups de configuração
+*.bak
+
+# Docker (dados locais)
+mysql_data/
+
+# Saída gerada no deploy da Vercel (vercel.json)
+public/

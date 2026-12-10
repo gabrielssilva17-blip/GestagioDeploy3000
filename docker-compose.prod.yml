@@ -1,0 +1,21 @@
+# ============================================================================
+# Gestágio — ajustes para PRODUÇÃO (servidor com Docker).
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# - A API não publica porta no host (somente o Nginx fala com ela pela rede interna).
+# - O MySQL nunca é publicado.
+# - HTTPS: coloque um proxy com certificado (Caddy, Traefik ou Nginx+Certbot) na frente
+#   da porta GESTAGIO_PORT, ou use o HTTPS da plataforma (Render/Railway).
+# ============================================================================
+services:
+  api:
+    ports: !reset []
+    environment:
+      LOG_FORMATO: json
+  mysql:
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+  nginx:
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }

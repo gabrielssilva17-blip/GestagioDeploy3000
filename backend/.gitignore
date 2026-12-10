@@ -1,0 +1,6 @@
+# Credenciais e dependências nunca vão para o Git
+.env
+.env.*
+!.env.example
+node_modules/
+*.log

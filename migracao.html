@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Gestágio — Migrar dados antigos</title>
+  <link rel="stylesheet" href="css/estilos.css"/>
+  <style>
+    .mig { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+    .mig .painel { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .mig table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .mig th, .mig td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #EEF2F7; vertical-align: top; }
+    .mig .ok { color: #065F46; } .mig .ja { color: #1D4ED8; } .mig .nao { color: #991B1B; } .mig .demo { color: #6B7280; }
+    .mig .aviso { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .mig .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<div class="mig">
+  <h2>Migrar dados antigos deste navegador para o banco</h2>
+  <div class="painel">
+    <p>Versões anteriores do Gestágio guardavam dados no próprio navegador (LocalStorage). Agora o <strong>banco MySQL é a única fonte de dados</strong>.
+       Esta tela permite levar para o banco o que ainda for válido, <strong>sem duplicar</strong> e <strong>sem apagar nada até você confirmar</strong>.</p>
+    <div class="aviso">
+      Cada perfil migra somente o que pode criar pelo sistema: <strong>instituição</strong> (estagiários e mensagens), <strong>empresa</strong> (coordenadores e TCEs),
+      <strong>coordenador</strong> (tarefas e avaliações) e <strong>estagiário</strong> (relatórios, pontos e autoavaliações). Entre com cada perfil para migrar a sua parte.
+      Dados de demonstração do sistema antigo são ignorados. Assinaturas antigas de TCE não são migradas (cada parte assina de novo).
+    </div>
+    <div id="mig-chaves"></div>
+    <div class="acoes">
+      <button class="btn" id="mig-analisar">1. Analisar (não grava nada)</button>
+      <button class="btn accent" id="mig-executar" disabled>2. Migrar o que for válido</button>
+      <a class="btn" id="mig-voltar" href="index.html">Voltar</a>
+    </div>
+  </div>
+
+  <div class="painel" id="mig-resultado" style="display:none">
+    <h3 id="mig-titulo"></h3>
+    <div id="mig-resumo"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Tipo</th><th>Registro</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody id="mig-itens"></tbody></table></div>
+    <div class="acoes" id="mig-limpeza" style="display:none">
+      <button class="btn danger" id="mig-apagar">3. Apagar os dados antigos deste navegador</button>
+      <span class="muted" style="font-size:12px;align-self:center">Só faça isso depois de conferir o relatório acima. Contas e senhas antigas também são removidas do navegador.</span>
+    </div>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/migracao.js"></script>
+</body>
+</html>

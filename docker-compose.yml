@@ -1,0 +1,130 @@
+# ============================================================================
+# Gestágio — Docker Compose
+#
+#   Iniciar:      docker compose up -d --build        (ou iniciar.bat)
+#   Parar:        docker compose down                 (dados PRESERVADOS)
+#   Reiniciar:    docker compose restart              (ou reiniciar.bat)
+#   Logs:         docker compose logs -f api
+#   Produção:     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# NUNCA use "docker compose down -v": o -v apaga o volume gestagio-mysql-data (todos os dados).
+# Variáveis são lidas do arquivo .env da raiz (copie de .env.example). Não suba o .env ao Git.
+# ============================================================================
+
+services:
+  # ────────────────────────── Banco de dados ──────────────────────────
+  mysql:
+    image: mysql:8.4
+    container_name: gestagio-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD no .env}
+      MYSQL_DATABASE: ${DB_NAME:-gestagio_banco}
+      MYSQL_USER: ${DB_USER:-gestagio_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      TZ: America/Sao_Paulo
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max-connections=200
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Executado SOMENTE quando o volume está vazio (primeira inicialização).
+      # Num volume com dados o MySQL ignora esta pasta: nada é sobrescrito.
+      - ./backend/sql/gestagio_banco.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      # $$ = variável lida DENTRO do container (a senha não aparece em "docker inspect" da config).
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+    # Porta NÃO publicada: o MySQL só é acessível pela rede interna do Docker.
+    # Para inspecionar do host (somente local), descomente — fica presa a 127.0.0.1:
+    # ports:
+    #   - "127.0.0.1:3307:3306"
+    networks:
+      - gestagio-net
+
+  # ────────────────────────── Backend (API) ───────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gestagio-api
+    restart: unless-stopped
+    # Somente as variáveis necessárias (o MYSQL_ROOT_PASSWORD não entra no container da API).
+    environment:
+      DB_HOST: mysql            # nome do serviço na rede Docker — nunca 127.0.0.1 aqui
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-gestagio_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      DB_NAME: ${DB_NAME:-gestagio_banco}
+      DB_POOL_LIMIT: ${DB_POOL_LIMIT:-10}
+      DB_TENTATIVAS: ${DB_TENTATIVAS:-30}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env}
+      JWT_EXPIRA_EM: ${JWT_EXPIRA_EM:-8h}
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost}
+      NODE_ENV: production
+      TRUST_PROXY: 1
+      PORT: 3000
+      TZ: America/Sao_Paulo
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Mesmo com depends_on, a API ainda aguarda o MySQL com tentativas progressivas
+    # e só fica "ready" após conectar e verificar o esquema.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    # Acesso direto à API apenas pela própria máquina (o navegador usa o Nginx em /api).
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - gestagio-net
+
+  # ─────────────────────── Frontend (Nginx) ───────────────────────────
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: gestagio-nginx
+    restart: unless-stopped
+    ports:
+      - "${GESTAGIO_PORT:-80}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Monta APENAS os arquivos públicos do frontend (todos conferidos na auditoria).
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./cadastroEmpresa.html:/usr/share/nginx/html/cadastroEmpresa.html:ro
+      - ./cadastroEscolha.html:/usr/share/nginx/html/cadastroEscolha.html:ro
+      - ./cadastroInstituicao.html:/usr/share/nginx/html/cadastroInstituicao.html:ro
+      - ./coordenador.html:/usr/share/nginx/html/coordenador.html:ro
+      - ./empresa.html:/usr/share/nginx/html/empresa.html:ro
+      - ./estagiario.html:/usr/share/nginx/html/estagiario.html:ro
+      - ./instituicao.html:/usr/share/nginx/html/instituicao.html:ro
+      - ./migracao.html:/usr/share/nginx/html/migracao.html:ro
+      - ./senha.html:/usr/share/nginx/html/senha.html:ro
+      - ./tce.html:/usr/share/nginx/html/tce.html:ro
+      - ./css:/usr/share/nginx/html/css:ro
+      - ./js:/usr/share/nginx/html/js:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - gestagio-net
+
+volumes:
+  mysql_data:
+    # Nome fixo: o mesmo volume é reutilizado mesmo se a pasta do projeto mudar de nome.
+    name: gestagio-mysql-data
+
+networks:
+  gestagio-net:
+    name: gestagio-net

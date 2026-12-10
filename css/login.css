@@ -1,0 +1,19 @@
+
+:root{--AzulClaro:#27538C;--AzulEscuro:#204473;--AzulMaisClaro:#93A6BF;--Verde:#1C8C4D;--Branco:#fff;--fundo:#F3F7FB;--borda:#D9E3ED;--muted:#6F8094}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#17385f 0%,var(--AzulEscuro) 48%,var(--AzulClaro) 100%);position:relative;overflow:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.06)}
+body::before{width:420px;height:420px;right:-130px;top:-140px}body::after{width:300px;height:300px;left:-120px;bottom:-120px}
+.container{width:100%;display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
+.login{width:min(430px,100%);background:rgba(255,255,255,.98);padding:42px;border:1px solid rgba(255,255,255,.45);border-radius:20px;box-shadow:0 24px 70px rgba(7,28,52,.28)}
+.Logo{width:68px;height:68px;background:var(--AzulEscuro);color:#fff;font-size:24px;font-weight:800;border-radius:16px;display:flex;justify-content:center;align-items:center;margin:0 auto 28px;box-shadow:0 10px 24px rgba(32,68,115,.22)}
+.login::before{content:"GESTÃO DIGITAL DE ESTÁGIOS";display:block;text-align:center;color:var(--AzulClaro);font-size:11px;font-weight:800;letter-spacing:1.6px;margin-bottom:9px}
+.login::after{content:"Acesse seu ambiente de gestão";display:block;text-align:center;color:var(--muted);font-size:14px;margin-bottom:25px}
+form{display:flex;flex-direction:column;gap:18px}.input{display:flex;flex-direction:column}.input label{margin-bottom:7px;font-weight:700;color:var(--AzulEscuro);font-size:13px}.input input{width:100%;padding:13px 14px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--AzulEscuro);font-size:14px;transition:.2s}.input input::placeholder{color:#A1AFBD}.input input:focus{outline:none;border-color:var(--AzulClaro);box-shadow:0 0 0 3px rgba(39,83,140,.10)}
+.options{display:flex;justify-content:space-between;align-items:center;font-size:13px}.options label{display:flex;align-items:center;gap:7px;color:#66778B}.options input{accent-color:var(--AzulClaro)}.options a{color:var(--AzulClaro);text-decoration:none;font-weight:700}.options a:hover{text-decoration:underline}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:var(--AzulClaro);color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:.25s;box-shadow:0 7px 16px rgba(32,68,115,.16)}button:hover{background:var(--AzulEscuro);transform:translateY(-1px)}
+footer{text-align:center;margin-top:24px;padding-top:20px;border-top:1px solid #E9EEF3;font-size:13px;color:#718196}footer a{color:var(--AzulClaro);text-decoration:none;font-weight:700}footer a:hover{text-decoration:underline}
+.mensagem-erro{padding:10px 12px;background:#FFF3F1;border:1px solid #F3C5BE;border-radius:8px}
+.contas-demo{width:min(430px,100%);text-align:center;margin-top:16px;color:rgba(255,255,255,.75);font-size:12px;line-height:1.6}
+.contas-demo strong{color:#fff}
+@media(max-width:500px){.login{padding:34px 25px}.options{flex-direction:column;align-items:flex-start;gap:10px}}

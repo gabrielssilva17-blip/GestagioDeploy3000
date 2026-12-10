@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Gestágio — Empresa</title>
+  <link rel="stylesheet" href="css/estilos.css"/>
+  <link rel="stylesheet" href="css/empresa.css"/>
+</head>
+<body>
+<div class="abertura" id="abertura">
+  <div class="mensagem">
+    <span id="texto-boas-vindas"></span><span class="cursor"></span>
+    <p id="subtexto">O que iremos fazer hoje?</p>
+  </div>
+</div>
+
+<div class="app painel" id="painel">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">GE</div>
+      <div>
+        <div style="font-weight:800">Gestágio</div>
+        <div style="font-size:12px;color:var(--muted)">Sistema de Gestão de Estágio — Protótipo</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="muted" style="font-size:13px" data-sessao-nome>Tela: Empresa</div>
+      <a href="tce.html" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 17l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        TCEs
+      </a>
+      <a href="index.html" class="btn" onclick="return sairSistema(event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sair
+      </a>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="col wide">
+      <div class="page-title">
+        <div>
+          <h2>Empresa — Coordenadores</h2>
+          <div class="muted">Gerencie coordenadores e estagiários vinculados</div>
+        </div>
+        <button class="btn" id="company-add">+ Novo Coordenador</button>
+      </div>
+
+      <div data-definicao="empresa"></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-valor" id="stat-coordenadores">0</div><div class="stat-rotulo">Coordenadores</div></div>
+        <div class="stat-card"><div class="stat-valor" id="stat-estagiarios">0</div><div class="stat-rotulo">Estagiários disponíveis</div></div>
+      </div>
+
+      <div style="display:flex;gap:18px;">
+        <div class="col" style="flex:1">
+          <div class="muted">Coordenadores</div>
+          <div id="coord-list" class="card-list" style="margin-top:8px"></div>
+          <small class="muted">Clique para ver estagiários vinculados.</small>
+        </div>
+
+        <div class="col" style="flex:1.2">
+          <div class="muted" id="interns-title">Estagiários Disponíveis</div>
+          <div id="company-interns" class="card-list" style="margin-top:8px"></div>
+          <small class="muted" id="interns-hint">Estagiários disponíveis para vinculação.</small>
+        </div>
+      </div>
+    </div>
+  </main>
+
+   <div class="modal-overlay" id="modal-novo-coordenador" style="display:none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Novo Coordenador</h3>
+        <button type="button" class="modal-close" id="modal-close-coordenador">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-novo-coordenador">
+          <div class="form-group">
+            <label>Nome completo *</label>
+            <input type="text" id="nome-coordenador" placeholder="Digite o nome completo" required>
+          </div>
+          
+          <div class="form-group">
+            <label>E-mail *</label>
+            <input type="email" id="email-coordenador" placeholder="email@empresa.com" required>
+          </div>
+
+          <div class="form-group">
+            <label>CPF *</label>
+            <input type="text" id="cpf-coordenador" placeholder="000.000.000-00" required inputmode="numeric">
+            <small class="muted">Será usado como login do coordenador no sistema (RF1).</small>
+          </div>
+
+          <div class="form-group">
+            <label>Telefone</label>
+            <input type="tel" id="telefone-coordenador" placeholder="(00) 00000-0000">
+          </div>
+          
+          <div class="form-group">
+            <label>Senha de acesso</label>
+            <input type="password" id="senha-coordenador" placeholder="Ex: 12345678" minlength="8">
+            <small class="muted">Pode ser uma senha fictícia para testes.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Cargo</label>
+            <input type="text" id="cargo-coordenador" placeholder="Ex: Supervisor de Estagio">
+          </div>
+          
+          <div class="form-group">
+            <label>Departamento</label>
+            <input type="text" id="departamento-coordenador" placeholder="Ex: Recursos Humanos">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancelar-coordenador">Cancelar</button>
+        <button type="button" class="btn accent" id="modal-salvar-coordenador">Adicionar Coordenador</button>
+      </div>
+    </div>
+  </div>
+ 
+</div>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/sync.js"></script>       <!-- ⚠ NOVO -->
+<script src="js/navegacao.js"></script>
+<script src="js/transicao.js"></script>
+
+<script src="js/empresa.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Gestágio — Coordenador</title>
+  <link rel="stylesheet" href="css/estilos.css"/>
+</head>
+<body>
+<div class="abertura" id="abertura">
+  <div class="mensagem">
+    <span id="texto-boas-vindas"></span><span class="cursor"></span>
+    <p id="subtexto">O que iremos fazer hoje?</p>
+  </div>
+</div>
+
+<div class="app painel" id="painel">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">GE</div>
+      <div>
+        <div style="font-weight:800">Gestágio</div>
+        <div style="font-size:12px;color:var(--muted)">Sistema de Gestão de Estágio — Protótipo</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="muted" style="font-size:13px" data-sessao-nome>Tela: Coordenador</div>
+      <a href="tce.html" class="btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 17l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        TCEs
+      </a>
+      <a href="index.html" class="btn" onclick="return sairSistema(event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sair
+      </a>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="col wide">
+
+      <div class="page-title">
+        <div>
+          <h2>Coordenador — Painel de Gestão</h2>
+          <div class="muted">Acompanhe estagiários, tarefas, relatórios e TCEs em um só lugar</div>
+        </div>
+      </div>
+
+      <div data-definicao="coordenador"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-valor" id="stat-estagiarios">0</div><div class="stat-rotulo">Estagiários acompanhados</div></div>
+        <div class="stat-card"><div class="stat-valor" id="stat-pendentes">0</div><div class="stat-rotulo">Tarefas pendentes</div></div>
+        <div class="stat-card"><div class="stat-valor" id="stat-andamento">0</div><div class="stat-rotulo">Tarefas em andamento</div></div>
+        <div class="stat-card"><div class="stat-valor" id="stat-concluidas">0</div><div class="stat-rotulo">Tarefas concluídas</div></div>
+      </div>
+
+      <!-- ====== TAREFAS ====== -->
+      <div class="section-title">
+        <div>
+          <h3>Gerenciar Tarefas</h3>
+          <div class="muted">Crie, acompanhe e organize as tarefas dos estagiários</div>
+        </div>
+        <button type="button" class="btn accent" id="coord-add-task">+ Nova Tarefa</button>
+      </div>
+
+      <div id="task-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:36px"></div>
+
+      <!-- ====== AVALIAÇÕES (RF8) ====== -->
+      <div class="section-title">
+        <div>
+          <h3>Avaliações de Desempenho</h3>
+          <div class="muted">Pontualidade, postura profissional e desempenho, por período</div>
+        </div>
+        <button type="button" class="btn accent" id="coord-add-avaliacao">+ Nova Avaliação</button>
+      </div>
+
+      <div data-definicao="avaliacao" style="margin-bottom:16px"></div>
+      <div id="coord-avaliacoes" style="display:flex;flex-direction:column;gap:10px;margin-bottom:36px"></div>
+
+      <!-- ====== RELATÓRIOS ====== -->
+      <div class="section-title">
+        <div>
+          <h3>Relatórios Recebidos</h3>
+          <div class="muted">Últimos relatórios de atividades enviados pelos estagiários</div>
+        </div>
+      </div>
+
+      <div id="coord-reports" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    </div>
+  </main>
+
+  <!-- ====== MODAL NOVA TAREFA ====== -->
+  <div class="modal-overlay" id="modal-nova-tarefa" style="display:none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Nova Tarefa</h3>
+        <button type="button" class="modal-close" id="modal-close-tarefa">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-nova-tarefa">
+          <div class="form-group">
+            <label>Título *</label>
+            <input type="text" id="titulo-tarefa" placeholder="Ex: Revisar relatório de etapa" required>
+          </div>
+
+          <div class="form-group">
+            <label>Descrição</label>
+            <textarea id="descricao-tarefa" rows="2" placeholder="Detalhes da tarefa..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Estagiário responsável *</label>
+            <select id="estagiario-tarefa" required>
+              <option value="">Selecione um estagiário</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prazo *</label>
+              <input type="date" id="prazo-tarefa" required>
+            </div>
+            <div class="form-group">
+              <label>Prioridade</label>
+              <select id="prioridade-tarefa">
+                <option value="baixa">Baixa</option>
+                <option value="media" selected>Média</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Arquivo da atividade</label>
+            <input type="file" id="arquivo-tarefa" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.rar">
+            <small class="muted" style="display:block;margin-top:6px">PDF, DOC/DOCX, planilhas, imagens, TXT, ZIP e outros. Limite: 8 MB.</small>
+            <div id="arquivo-tarefa-preview" class="muted" style="font-size:12px;margin-top:6px"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select id="status-tarefa">
+              <option value="pendente" selected>Pendente</option>
+              <option value="emandamento">Em andamento</option>
+              <option value="finalizado">Finalizado</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancelar-tarefa">Cancelar</button>
+        <button type="button" class="btn accent" id="modal-salvar-tarefa">Criar Tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== MODAL EDITAR TAREFA ====== -->
+  <div class="modal-overlay" id="modal-editar-tarefa" style="display:none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Editar Tarefa</h3>
+        <button type="button" class="modal-close" id="modal-close-editar-tarefa">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-editar-tarefa">
+          <input type="hidden" id="editar-tarefa-id">
+
+          <div class="form-group">
+            <label>Título *</label>
+            <input type="text" id="editar-titulo-tarefa" required>
+          </div>
+
+          <div class="form-group">
+            <label>Descrição</label>
+            <textarea id="editar-descricao-tarefa" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Estagiário responsável *</label>
+            <select id="editar-estagiario-tarefa" required>
+              <option value="">Selecione um estagiário</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prazo *</label>
+              <input type="date" id="editar-prazo-tarefa" required>
+            </div>
+            <div class="form-group">
+              <label>Prioridade</label>
+              <select id="editar-prioridade-tarefa">
+                <option value="baixa">Baixa</option>
+                <option value="media">Média</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Arquivo da atividade</label>
+            <input type="file" id="editar-arquivo-tarefa" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.rar">
+            <div id="editar-arquivo-tarefa-preview" class="muted" style="font-size:12px;margin-top:6px"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select id="editar-status-tarefa">
+              <option value="pendente">Pendente</option>
+              <option value="emandamento">Em andamento</option>
+              <option value="finalizado">Finalizado</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancelar-editar-tarefa">Cancelar</button>
+        <button type="button" class="btn accent" id="modal-salvar-editar-tarefa">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== MODAL NOVA AVALIAÇÃO (RF8) ====== -->
+  <div class="modal-overlay" id="modal-avaliacao" style="display:none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Nova Avaliação</h3>
+        <button type="button" class="modal-close" id="modal-close-avaliacao">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-avaliacao">
+          <div class="form-group">
+            <label>Estagiário avaliado *</label>
+            <select id="estagiario-avaliacao" required>
+              <option value="">Selecione um estagiário</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Período (ex: 2025-2) *</label>
+            <input type="text" id="periodo-avaliacao" placeholder="2025-2" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pontualidade</label>
+              <select id="pontualidade-avaliacao">
+                <option value="5">5 — Excelente</option>
+                <option value="4">4 — Bom</option>
+                <option value="3" selected>3 — Médio</option>
+                <option value="2">2 — Baixo</option>
+                <option value="1">1 — Muito baixo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Postura profissional</label>
+              <select id="postura-avaliacao">
+                <option value="5">5 — Excelente</option>
+                <option value="4">4 — Bom</option>
+                <option value="3" selected>3 — Médio</option>
+                <option value="2">2 — Baixo</option>
+                <option value="1">1 — Muito baixo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Desempenho geral</label>
+            <select id="desempenho-avaliacao">
+              <option value="5">5 — Excelente</option>
+              <option value="4">4 — Bom</option>
+              <option value="3" selected>3 — Médio</option>
+              <option value="2">2 — Baixo</option>
+              <option value="1">1 — Muito baixo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Observação geral</label>
+            <textarea id="observacao-avaliacao" rows="3" placeholder="Comentários sobre o período..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancelar-avaliacao">Cancelar</button>
+        <button type="button" class="btn accent" id="modal-salvar-avaliacao">Salvar Avaliação</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <span>Gestágio</span>
+    <span>Gestão de Estágio</span>
+  </footer>
+
+</div>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/sync.js"></script>       <!-- ⚠ NOVO -->
+<script src="js/navegacao.js"></script>
+<script src="js/transicao.js"></script>
+
+<script src="js/coordenador.js"></script>
+</body>
+</html>
+

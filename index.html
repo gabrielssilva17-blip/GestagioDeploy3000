@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestágio — Entrar</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+ <div class="container">
+
+    <div class="login">
+    <div class="Logo">GE</div>
+
+    <form>
+        <div class="input">
+            <label for="login-codigo">CPF ou CNPJ</label>
+            <input type="text" id="login-codigo" placeholder="000.000.000-00 ou 00.000.000/0000-00" autocomplete="username" inputmode="numeric">
+        </div>
+
+        <div class="input">
+            <label for="login-senha">Senha</label>
+            <input type="password" id="login-senha" placeholder="Digite a senha" autocomplete="current-password">
+        </div>
+
+        <div class="options">
+
+            <a href="senha.html">Alterar senha</a>
+        </div>
+
+        <button type="submit">
+            Entrar
+        </button>
+    </form>
+
+    <footer>
+
+        Não possui conta?
+        <a href="cadastroEscolha.html">Cadastrar</a>
+    </footer>
+
+    </div>
+
+ </div>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+<script src="js/sync.js"></script>       <!-- ⚠ NOVO -->
+<script src="js/navegacao.js"></script>
+<script src="js/transicao.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

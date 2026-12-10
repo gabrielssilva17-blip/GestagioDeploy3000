@@ -1,0 +1,303 @@
+/* ─── TCE — Termo de Compromisso de Estágio ──────────────────────────────── */
+
+/* Cabeçalho e layout específicos desta página */
+.brand-info h2{margin:0;font-size:16px;color:var(--AzulEscuro)}
+.brand-info .subtitulo{margin:0;font-size:12px;color:var(--muted)}
+.status-tela{font-size:13px;color:var(--muted);margin-right:4px}
+.btn.ghost{background:transparent;border:1px solid var(--borda);color:var(--texto)}
+.btn.ghost:hover{background:#F1F5F9}
+
+.painel-conteudo{display:flex;gap:18px;align-items:flex-start}
+.coluna-termos{flex:1.1;display:flex;flex-direction:column;gap:6px}
+.coluna-detalhes{flex:1.4;display:flex;flex-direction:column;gap:6px}
+@media (max-width:800px){.painel-conteudo{flex-direction:column}}
+
+.assinatura-bloco.pendente{
+  border-color:#f59e0b55;
+  background:#f59e0b0d;
+}
+
+.papel-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+
+.papel-btn {
+  border: 1px solid var(--AzulMaisClaro);
+  background: transparent;
+  color: var(--AzulMaisClaro);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.papel-btn:hover {
+  border-color: var(--AzulClaro);
+  color: var(--AzulClaro);
+}
+
+.papel-btn.active {
+  background: var(--AzulClaro);
+  border-color: var(--AzulClaro);
+  color: var(--Branco);
+}
+
+/* ─── Lista de TCEs ─────────────────────────────────────────────────────── */
+
+.tce-item {
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: border-color .15s ease, transform .1s ease;
+}
+
+.tce-item:hover { transform: translateY(-1px); }
+
+.tce-item.selected {
+  border-color: var(--AzulClaro);
+}
+
+/* ─── Painel de detalhe / cláusulas ─────────────────────────────────────── */
+
+.tce-detail .tce-clausulas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+  padding: 14px 0;
+  border-top: 1px dashed var(--AzulMaisClaro);
+  border-bottom: 1px dashed var(--AzulMaisClaro);
+}
+
+.tce-detail .field { display: flex; flex-direction: column; gap: 2px; }
+.tce-detail .field label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--AzulMaisClaro);
+}
+.tce-detail .field span { font-size: 13px; font-weight: 600; }
+
+/* ─── Bloco de assinatura ────────────────────────────────────────────────── */
+
+.assinaturas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 700px) { .assinaturas-grid { grid-template-columns: 1fr; } }
+
+.assinatura-bloco {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--AzulMaisClaro);
+}
+
+.assinatura-bloco.assinado {
+  border-color: #22c55e55;
+  background: #22c55e0d;
+}
+
+.assinatura-parte { 
+  font-size: 12px; 
+  font-weight: 700; 
+  text-transform: uppercase; 
+  letter-spacing: .03em; 
+}
+.assinatura-nome { 
+  font-size: 14px; 
+  font-weight: 600; 
+  margin-top: 2px; 
+}
+
+/* Selo digital — o elemento assinatura da tela */
+
+.selo {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  background: #22c55e;
+  color: var(--Branco);
+  box-shadow: 0 0 0 3px #22c55e33;
+}
+
+.selo.vazio {
+  background: transparent;
+  border: 2px dashed var(--AzulMaisClaro);
+  box-shadow: none;
+}
+
+.tce-concluido {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #22c55e14;
+  color: #22c55e;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .tce-detail .tce-clausulas,
+  .assinaturas-grid { grid-template-columns: 1fr; }
+}
+
+/* Adicione ao seu arquivo tce.css ou estilos.css */
+
+/* Overlay do modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease;
+}
+
+/* Container do modal */
+.modal-container {
+    background: white;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 560px;
+    max-height: 90vh;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideDown 0.3s ease;
+    overflow: hidden;
+}
+
+/* Cabeçalho */
+.modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #1e293b;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #94a3b8;
+    padding: 0 8px;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.modal-close:hover {
+    color: #ef4444;
+}
+
+/* Corpo */
+.modal-body {
+    padding: 24px;
+    max-height: calc(90vh - 140px);
+    overflow-y: auto;
+}
+
+/* Rodapé */
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #f8fafc;
+}
+
+/* Formulário dentro do modal */
+.modal-body .form-group {
+    margin-bottom: 16px;
+}
+
+.modal-body .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.modal-body .form-group input,
+.modal-body .form-group select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+.modal-body .form-group input:focus,
+.modal-body .form-group select:focus {
+    outline: none;
+    border-color: #4f8ef7;
+    box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.1);
+}
+
+.modal-body .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from { 
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Responsivo */
+@media (max-width: 600px) {
+    .modal-container {
+        width: 95%;
+        max-width: 100%;
+        border-radius: 12px;
+        margin: 10px;
+    }
+    
+    .modal-body .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
