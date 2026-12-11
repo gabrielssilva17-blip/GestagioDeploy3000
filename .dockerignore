@@ -4,9 +4,6 @@
 .vscode
 docs
 workflows
-css
-js
-*.html
 *.md
 *.bak
 
